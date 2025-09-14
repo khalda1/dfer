@@ -1,0 +1,2577 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>جهز القهوة</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Cairo', sans-serif;
+            height: 100vh;
+            width: 100vw;
+            overflow: hidden;
+            background-color: #000;
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .game-container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-image: url('https://ia800907.us.archive.org/12/items/pic_019w/pic_019.png');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .start-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(0, 0, 0, 0.7);
+            z-index: 100;
+        }
+        
+        .start-screen h1 {
+            font-size: 2rem;
+            margin-bottom: 1.5rem;
+            text-align: center;
+            color: #D4AF37;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.8);
+            font-weight: bold;
+            line-height: 1.2;
+        }
+        
+        .start-button {
+            padding: 1rem 2rem;
+            font-size: 1.3rem;
+            background: linear-gradient(45deg, #8B4513, #D2691E);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            box-shadow: 0 6px 20px rgba(139, 69, 19, 0.4);
+        }
+        
+        .start-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 8px 25px rgba(139, 69, 19, 0.6);
+        }
+        
+        .loading-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(0, 0, 0, 0.8);
+            z-index: 90;
+        }
+        
+        .loading-text {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+            color: #D4AF37;
+        }
+        
+        .progress-bar {
+            width: 80%;
+            height: 20px;
+            background-color: #333;
+            border-radius: 10px;
+            overflow: hidden;
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(45deg, #8B4513, #D2691E);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+        
+        .video-container {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+        }
+        
+        video {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            background-color: #000;
+        }
+        
+        .welcome-choices-container {
+            position: absolute;
+            bottom: 25%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(139, 69, 19, 0.9);
+            padding: 20px;
+            border-radius: 12px;
+            border: 3px solid #D4AF37;
+            z-index: 10;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.5);
+            width: 90%;
+            max-width: 350px;
+        }
+        
+        .welcome-choices-container h3 {
+            color: #D4AF37;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+        }
+        
+        .welcome-choices-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+        
+        .welcome-choice-btn {
+            padding: 12px 15px;
+            background: linear-gradient(45deg, #D4AF37, #FFD700);
+            color: #8B4513;
+            border: 2px solid white;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+        
+        .welcome-choice-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.6);
+        }
+        
+        .welcome-choice-btn[data-action="leave"] {
+            background: linear-gradient(45deg, #DC143C, #B22222);
+            color: white;
+        }
+        
+        .welcome-choice-btn[data-action="leave"]:hover {
+            box-shadow: 0 4px 15px rgba(220, 20, 60, 0.6);
+        }
+        
+        .navigation-dots {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+        }
+        
+        .nav-dot {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            background-color: rgba(139, 69, 19, 0.8);
+            border: 3px solid #D4AF37;
+            border-radius: 50%;
+            cursor: pointer;
+            pointer-events: auto;
+            transition: all 0.3s ease;
+        }
+        
+        .nav-dot:hover {
+            transform: scale(1.3);
+            background-color: rgba(139, 69, 19, 1);
+            box-shadow: 0 0 20px rgba(212, 175, 55, 0.8);
+        }
+        
+        .left-dot {
+            bottom: 45%;
+            left: 15%;
+        }
+        
+        .right-dot {
+            bottom: 35%;
+            right: 15%;
+        }
+        
+        .question-container {
+            position: absolute;
+            bottom: 15%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(139, 69, 19, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            border: 3px solid #D4AF37;
+            z-index: 10;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+            text-align: center;
+        }
+        
+        .question-container h3 {
+            color: #D4AF37;
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+        
+        .choices-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            justify-content: center;
+            max-width: 100%;
+        }
+        
+        .choice-btn {
+            padding: 10px 12px;
+            background: linear-gradient(45deg, #D4AF37, #FFD700);
+            color: #8B4513;
+            border: 2px solid white;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            flex: 1;
+            min-width: 70px;
+        }
+        
+        .choice-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.6);
+        }
+        
+        .choice-btn.correct {
+            background: linear-gradient(45deg, #4CAF50, #8BC34A);
+            color: white;
+        }
+        
+        .choice-btn.wrong {
+            background: linear-gradient(45deg, #DC143C, #B22222);
+            color: white;
+        }
+        
+        .cabinet-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(139, 69, 19, 0.9);
+            padding: 20px 30px;
+            border-radius: 15px;
+            border: 3px solid #D4AF37;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .cabinet-text:hover {
+            transform: translate(-50%, -50%) scale(1.05);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.6);
+        }
+        
+        .cabinet-text h3 {
+            color: #D4AF37;
+            font-size: 1.5rem;
+            margin: 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+        
+        .ingredients-inventory {
+            position: fixed;
+            bottom: 20px;
+            left: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            z-index: 15;
+            background: rgba(139, 69, 19, 0.9);
+            padding: 10px;
+            border-radius: 10px;
+            border: 2px solid #D4AF37;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+        
+        .ingredient-item {
+            width: 50px;
+            height: 50px;
+            background: white;
+            border: 2px solid #D4AF37;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .ingredient-item:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.6);
+        }
+        
+        .grind-info-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(139, 69, 19, 0.95);
+            padding: 25px;
+            border-radius: 15px;
+            border: 3px solid #D4AF37;
+            z-index: 20;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.6);
+            text-align: center;
+            max-width: 80%;
+        }
+        
+        .grind-info-container h3 {
+            color: #D4AF37;
+            font-size: 1.4rem;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.8);
+        }
+        
+        .grind-info-text {
+            color: white;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            text-align: right;
+        }
+        
+        .understand-btn {
+            padding: 12px 25px;
+            background: linear-gradient(45deg, #4CAF50, #8BC34A);
+            color: white;
+            border: 2px solid white;
+            border-radius: 8px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .understand-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.6);
+        }
+        
+        .grind-button {
+            position: absolute;
+            bottom: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #FF8C00, #FF6347);
+            color: white;
+            border: 2px solid white;
+            border-radius: 10px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+            font-weight: bold;
+        }
+        
+        .grind-button:hover {
+            transform: translateX(-50%) scale(1.05);
+            box-shadow: 0 6px 20px rgba(255, 140, 0, 0.6);
+        }
+        
+        .grind-counter {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            display: flex;
+            gap: 10px;
+            z-index: 10;
+        }
+        
+        .counter-dot {
+            width: 20px;
+            height: 20px;
+            background: #D4AF37;
+            border: 2px solid white;
+            border-radius: 50%;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.3);
+        }
+        
+        .transfer-coffee-btn {
+            position: absolute;
+            bottom: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #4CAF50, #8BC34A);
+            color: white;
+            border: 2px solid white;
+            border-radius: 10px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+            font-weight: bold;
+        }
+        
+        .transfer-coffee-btn:hover {
+            transform: translateX(-50%) scale(1.05);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.6);
+        }
+        
+        .grind-remaining-alert {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(45deg, #FF8C00, #FF6347);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: 2px solid white;
+            box-shadow: 0 4px 15px rgba(255, 140, 0, 0.4);
+            z-index: 10;
+        }
+        
+        .transfer-spices-btn {
+            position: absolute;
+            bottom: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #9C27B0, #E91E63);
+            color: white;
+            border: 2px solid white;
+            border-radius: 10px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+            font-weight: bold;
+        }
+        
+        .transfer-spices-btn:hover {
+            transform: translateX(-50%) scale(1.05);
+            box-shadow: 0 6px 20px rgba(156, 39, 176, 0.6);
+        }
+        
+        .pour-water-btn {
+            position: absolute;
+            bottom: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #1E90FF, #00BFFF);
+            color: white;
+            border: 2px solid white;
+            border-radius: 10px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+            font-weight: bold;
+        }
+        
+        .pour-water-btn:hover {
+            transform: translateX(-50%) scale(1.05);
+            box-shadow: 0 6px 20px rgba(30, 144, 255, 0.6);
+        }
+        
+        .coffee-ready-btn {
+            position: absolute;
+            bottom: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #8B4513, #D2691E);
+            color: white;
+            border: 2px solid white;
+            border-radius: 10px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+            font-weight: bold;
+        }
+        
+        .coffee-ready-btn:hover {
+            transform: translateX(-50%) scale(1.05);
+            box-shadow: 0 6px 20px rgba(139, 69, 19, 0.6);
+        }
+        
+        .pour-dallah-btn {
+            position: absolute;
+            bottom: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #DAA520, #FFD700);
+            color: #8B4513;
+            border: 2px solid white;
+            border-radius: 10px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+            font-weight: bold;
+        }
+        
+        .pour-dallah-btn:hover {
+            transform: translateX(-50%) scale(1.05);
+            box-shadow: 0 6px 20px rgba(218, 165, 32, 0.6);
+        }
+        
+        .serve-guests-btn {
+            position: absolute;
+            bottom: 20%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 15px 30px;
+            background: linear-gradient(45deg, #4CAF50, #8BC34A);
+            color: white;
+            border: 2px solid white;
+            border-radius: 10px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+            font-weight: bold;
+        }
+        
+        .serve-guests-btn:hover {
+            transform: translateX(-50%) scale(1.05);
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.6);
+        }
+        
+        .dallah-item {
+            width: 50px;
+            height: 50px;
+            background: white;
+            border: 2px solid #DAA520;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background-image: url('https://i.pinimg.com/736x/29/27/7e/29277e50a4a9d25cebe8136c31838cbf.jpg');
+            background-size: cover;
+            background-position: center;
+        }
+        
+        .dallah-item:hover {
+            transform: scale(1.1);
+            box-shadow: 0 4px 15px rgba(218, 165, 32, 0.6);
+        }
+        
+        .cup-choices-grid {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            max-width: 100%;
+            margin: 0 auto;
+            flex-wrap: wrap;
+        }
+        
+        .cup-choice {
+            background: white;
+            border: 3px solid #D4AF37;
+            border-radius: 10px;
+            padding: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            flex: 1;
+            min-width: 90px;
+            max-width: 110px;
+        }
+        
+        .cup-choice:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.6);
+        }
+        
+        .cup-choice img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 6px;
+            margin-bottom: 6px;
+        }
+        
+        .cup-choice span {
+            display: block;
+            color: #8B4513;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+        
+        .cup-choice.correct {
+            background: linear-gradient(45deg, #4CAF50, #8BC34A);
+            color: white;
+        }
+        
+        .cup-choice.correct span {
+            color: white;
+        }
+        
+        .cup-choice.wrong {
+            background: linear-gradient(45deg, #DC143C, #B22222);
+            color: white;
+        }
+        
+        .cup-choice.wrong span {
+            color: white;
+        }
+        
+        .serving-decisions {
+            position: absolute;
+            bottom: 15%;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 20px;
+            z-index: 10;
+        }
+        
+        .decision-box {
+            background: linear-gradient(45deg, #4CAF50, #8BC34A);
+            color: white;
+            padding: 15px 25px;
+            border: 2px solid white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+            font-size: 1.1rem;
+            min-width: 120px;
+            text-align: center;
+        }
+        
+        .decision-box:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 15px rgba(76, 175, 80, 0.6);
+        }
+        
+        .decision-box.no-serve {
+            background: linear-gradient(45deg, #DC143C, #B22222);
+        }
+        
+        .decision-box.no-serve:hover {
+            box-shadow: 0 4px 15px rgba(220, 20, 60, 0.6);
+        }
+        
+        .decision-hint {
+            position: absolute;
+            bottom: 8%;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(139, 69, 19, 0.9);
+            color: #D4AF37;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 0.9rem;
+            z-index: 10;
+        }
+        
+        .final-decision-btn {
+            position: absolute;
+            bottom: 2%;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 30px;
+            background: linear-gradient(45deg, #D4AF37, #FFD700);
+            color: #8B4513;
+            border: 2px solid white;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+            font-weight: bold;
+        }
+        
+        .final-decision-btn:hover {
+            transform: translateX(-50%) scale(1.05);
+            box-shadow: 0 4px 15px rgba(212, 175, 55, 0.6);
+        }
+        
+        .game-end-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-image: url('https://ia800907.us.archive.org/12/items/pic_019w/pic_019.png');
+            background-size: cover;
+            background-position: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .end-content {
+            background: rgba(139, 69, 19, 0.95);
+            padding: 20px;
+            border-radius: 12px;
+            border: 3px solid #D4AF37;
+            text-align: center;
+            max-width: 95%;
+            width: 320px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+        }
+        
+        .end-content h1 {
+            color: #D4AF37;
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            text-shadow: 3px 3px 6px rgba(0, 0, 0, 0.8);
+        }
+        
+        .performance-message {
+            background: rgba(212, 175, 55, 0.2);
+            padding: 12px;
+            border-radius: 10px;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+            line-height: 1.4;
+            color: white;
+        }
+        
+        .follow-section {
+            margin: 15px 0;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+        }
+        
+        .follow-section p {
+            color: #FFE4B5;
+            font-size: 0.95rem;
+            margin-bottom: 8px;
+        }
+        
+        .follow-link {
+            display: inline-block;
+            background: linear-gradient(45deg, #D4AF37, #FFD700);
+            color: #8B4513;
+            padding: 12px 20px;
+            border-radius: 10px;
+            text-decoration: none;
+            font-weight: bold;
+            font-size: 1rem;
+            margin: 10px 0;
+            transition: all 0.3s ease;
+            border: 2px solid white;
+        }
+        
+        .follow-link:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(212, 175, 55, 0.6);
+        }
+        
+
+        
+
+        
+        .ingredients-alert {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            z-index: 10;
+        }
+        
+        .alert-box {
+            background: linear-gradient(45deg, #FF8C00, #FF6347);
+            color: white;
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            border: 2px solid white;
+            box-shadow: 0 4px 15px rgba(255, 140, 0, 0.4);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        .explore-button {
+            position: absolute;
+            top: 80px;
+            left: 20px;
+            padding: 12px 25px;
+            background: linear-gradient(45deg, #FF8C00, #FF6347);
+            color: white;
+            border: 2px solid white;
+            border-radius: 10px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+            font-weight: bold;
+        }
+        
+        .explore-button:hover {
+            transform: scale(1.05);
+            box-shadow: 0 6px 20px rgba(255, 140, 0, 0.6);
+        }
+        
+        .back-button {
+            position: absolute;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            padding: 12px 35px;
+            background: linear-gradient(45deg, #DC143C, #B22222);
+            color: white;
+            border: 2px solid white;
+            border-radius: 10px;
+            font-size: 1.3rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+            font-weight: bold;
+        }
+        
+        .back-button:hover {
+            transform: translateX(-50%) scale(1.05);
+            box-shadow: 0 6px 20px rgba(220, 20, 60, 0.6);
+        }
+        
+        .refresh-icon {
+            position: absolute;
+            bottom: 60px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(45deg, #8B4513, #D2691E);
+            color: white;
+            border: 2px solid white;
+            border-radius: 50%;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            z-index: 10;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .refresh-icon:hover {
+            transform: scale(1.1) rotate(180deg);
+            box-shadow: 0 6px 20px rgba(139, 69, 19, 0.6);
+        }
+        
+        .refresh-warning {
+            position: absolute;
+            bottom: 10px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(139, 69, 19, 0.9);
+            color: #FFE4B5;
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            text-align: center;
+            border: 2px solid #D4AF37;
+            z-index: 10;
+            max-width: 90%;
+            line-height: 1.3;
+        }
+        
+        .error-message {
+            position: absolute;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: linear-gradient(45deg, #DC143C, #B22222);
+            color: white;
+            padding: 15px 25px;
+            border-radius: 10px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border: 2px solid white;
+            box-shadow: 0 6px 20px rgba(220, 20, 60, 0.6);
+            z-index: 15;
+            display: none;
+        }
+        
+        @media (max-width: 768px) {
+            .start-screen h1 {
+                font-size: 2rem;
+            }
+            
+            .welcome-input-container {
+                width: 90%;
+                padding: 20px;
+            }
+            
+            .welcome-input {
+                width: 100%;
+            }
+            
+            .nav-dot {
+                width: 25px;
+                height: 25px;
+            }
+            
+            .explore-button, .back-button {
+                font-size: 1.1rem;
+                padding: 10px 20px;
+            }
+        }
+        
+        @media (orientation: portrait) and (max-width: 768px) {
+            .game-container {
+                transform: rotate(90deg);
+                transform-origin: center;
+                width: 100vh;
+                height: 100vw;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="game-container">
+        <div class="start-screen">
+            <h1>☕ جهز القهوة ☕</h1>
+            <p style="color: #FFE4B5; font-size: 1rem; margin-bottom: 1rem; text-align: center;">رحب بالضيوف<br>تأكد من تحميل اللعبة قبل البدء</p>
+            <button class="start-button">بدء اللعبة</button>
+        </div>
+        
+        <div class="loading-screen">
+            <div class="loading-text">جاري تحميل اللعبة</div>
+            <div class="progress-bar">
+                <div class="progress"></div>
+            </div>
+        </div>
+        
+        <div class="error-message" id="error-message">
+            ❌ يرجى كتابة ترحيب صحيح
+        </div>
+        
+        <!-- Video 1: Intro -->
+        <div class="video-container" id="video1-container">
+            <video id="video1" src="https://ia600907.us.archive.org/24/items/v35qaa/v35qaa.mp4" preload="auto"></video>
+            <button class="refresh-icon" onclick="location.reload()">🔄</button>
+            <div class="refresh-warning">انتظر قليلاً اذا الشاشة عندك سوداء قبل الضغط</div>
+        </div>
+        
+        <!-- Video 1.1: Welcome choices -->
+        <div class="video-container" id="video1-1-container">
+            <video id="video1-1" src="https://ia600907.us.archive.org/24/items/v35qaa/0818%283%29.mp4" loop preload="auto"></video>
+            <div class="welcome-choices-container">
+                <h3>رحب بالضيوف</h3>
+                <div class="welcome-choices-grid">
+                    <button class="welcome-choice-btn" data-action="welcome">يا مرحبا</button>
+                    <button class="welcome-choice-btn" data-action="welcome">حياكم الله</button>
+                    <button class="welcome-choice-btn" data-action="welcome">أرحبوا</button>
+                    <button class="welcome-choice-btn" data-action="leave">اطلعوا</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Video: Leave (اطلعوا) -->
+        <div class="video-container" id="video-leave-container">
+            <video id="video-leave" src="https://ia601006.us.archive.org/1/items/v3rer56/v31.ia.mp4" preload="auto"></video>
+        </div>
+        
+        <!-- Video 2: Main area -->
+        <div class="video-container" id="video2-container">
+            <video id="video2" src="https://ia601605.us.archive.org/9/items/v40001-0040/v10.ia.mp4" loop preload="auto"></video>
+            <div class="navigation-dots">
+                <div class="nav-dot left-dot" data-target="video3" data-transition="transition1"></div>
+            </div>
+            <button class="explore-button" data-target="video6">استكشاف</button>
+        </div>
+        
+        <!-- Video 3: Second area -->
+        <div class="video-container" id="video3-container">
+            <video id="video3" src="https://ia601605.us.archive.org/9/items/v40001-0040/v20.ia.mp4" loop preload="auto"></video>
+            <div class="navigation-dots">
+                <div class="nav-dot right-dot" data-target="video2" data-transition="transition2"></div>
+            </div>
+            <button class="explore-button" data-target="video7">استكشاف</button>
+        </div>
+        
+        <!-- Transition Videos -->
+        <div class="video-container" id="transition1-container">
+            <video id="transition1" src="https://ia601605.us.archive.org/9/items/v40001-0040/v4.ia.mp4" preload="auto"></video>
+        </div>
+        
+        <div class="video-container" id="transition2-container">
+            <video id="transition2" src="https://ia601605.us.archive.org/9/items/v40001-0040/v3.ia.mp4" preload="auto"></video>
+        </div>
+        
+        <!-- Exploration Videos -->
+        <div class="video-container" id="video6-container">
+            <video id="video6" src="https://ia601605.us.archive.org/9/items/v40001-0040/v5.ia.mp4" loop preload="auto"></video>
+            <div class="navigation-dots">
+                <div class="nav-dot right-dot" data-target="image9"></div>
+            </div>
+            <button class="back-button" data-target="video2">رجوع</button>
+            <div class="ingredients-alert" id="ingredients-alert" style="display: none;">
+                <div class="alert-box">🧂 استخدم المكونات اللي جمعتها</div>
+            </div>
+        </div>
+        
+        <div class="video-container" id="video7-container">
+            <video id="video7" src="https://ia601006.us.archive.org/1/items/v3rer56/v26.ia.mp4" loop preload="auto"></video>
+            <button class="back-button" data-target="video3">رجوع</button>
+        </div>
+        
+        <!-- Image 9: Cabinet view -->
+        <div class="video-container" id="image9-container">
+            <img src="https://ia801605.us.archive.org/9/items/v40001-0040/pic_001.png" style="width: 100%; height: 100%; object-fit: contain; background-color: #000;">
+            <button class="explore-button" id="open-cabinet-btn" style="top: 80px;">فتح الدولاب</button>
+            <button class="back-button" data-target="video6">رجوع</button>
+        </div>
+        
+        <!-- Video 10: Opening cabinet -->
+        <div class="video-container" id="video10-container">
+            <video id="video10" src="https://ia801605.us.archive.org/9/items/v40001-0040/v8.ia.mp4" preload="auto"></video>
+        </div>
+        
+        <!-- Cabinet image -->
+        <div class="video-container" id="cabinet-image-container">
+            <img src="https://ia801605.us.archive.org/9/items/v40001-0040/pic_003.png" style="width: 100%; height: 100%; object-fit: contain; background-color: #000;">
+            <div class="cabinet-text">
+                <h3>جمع مكونات القهوة</h3>
+            </div>
+        </div>
+        
+        <!-- Video 11: First ingredient -->
+        <div class="video-container" id="video11-container">
+            <video id="video11" src="https://ia801605.us.archive.org/9/items/v40001-0040/v9.2.ia.mp4" preload="auto"></video>
+        </div>
+        
+        <!-- Saffron question -->
+        <div class="video-container" id="saffron-question-container">
+            <img src="https://ia801605.us.archive.org/9/items/v40001-0040/pic_004.png" style="width: 100%; height: 100%; object-fit: contain; background-color: #000;">
+            <div class="question-container">
+                <h3>ما اسم هذا المكون؟</h3>
+                <div class="choices-grid">
+                    <button class="choice-btn" data-answer="wrong">عويدي</button>
+                    <button class="choice-btn" data-answer="wrong">هيل</button>
+                    <button class="choice-btn" data-answer="correct">زعفران</button>
+                    <button class="choice-btn" data-answer="wrong">قهوة</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Video 12: Second ingredient -->
+        <div class="video-container" id="video12-container">
+            <video id="video12" src="https://ia801605.us.archive.org/9/items/v40001-0040/v9.3.ia.mp4" preload="auto"></video>
+        </div>
+        
+        <!-- Video 12.1 -->
+        <div class="video-container" id="video12-1-container">
+            <video id="video12-1" src="https://ia801605.us.archive.org/9/items/v40001-0040/v9.4.ia.mp4" preload="auto"></video>
+        </div>
+        
+        <!-- Cardamom question -->
+        <div class="video-container" id="cardamom-question-container">
+            <img src="https://ia801605.us.archive.org/9/items/v40001-0040/pic_006.png" style="width: 100%; height: 100%; object-fit: contain; background-color: #000;">
+            <div class="question-container">
+                <h3>ما اسم هذا المكون؟</h3>
+                <div class="choices-grid">
+                    <button class="choice-btn" data-answer="wrong">عويدي</button>
+                    <button class="choice-btn" data-answer="correct">هيل</button>
+                    <button class="choice-btn" data-answer="wrong">زعفران</button>
+                    <button class="choice-btn" data-answer="wrong">قهوة</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Video 13: Third ingredient -->
+        <div class="video-container" id="video13-container">
+            <video id="video13" src="https://ia801605.us.archive.org/9/items/v40001-0040/v9.5.ia.mp4" preload="auto"></video>
+        </div>
+        
+        <!-- Video 13.1 -->
+        <div class="video-container" id="video13-1-container">
+            <video id="video13-1" src="https://ia801605.us.archive.org/9/items/v40001-0040/v9.70.ia.mp4" preload="auto"></video>
+        </div>
+        
+        <!-- Cinnamon question -->
+        <div class="video-container" id="cinnamon-question-container">
+            <img src="https://ia801605.us.archive.org/9/items/v40001-0040/pic_008.png" style="width: 100%; height: 100%; object-fit: contain; background-color: #000;">
+            <div class="question-container">
+                <h3>ما اسم هذا المكون؟</h3>
+                <div class="choices-grid">
+                    <button class="choice-btn" data-answer="correct">عويدي</button>
+                    <button class="choice-btn" data-answer="wrong">هيل</button>
+                    <button class="choice-btn" data-answer="wrong">زعفران</button>
+                    <button class="choice-btn" data-answer="wrong">قهوة</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Video 14: Fourth ingredient -->
+        <div class="video-container" id="video14-container">
+            <video id="video14" src="https://ia601605.us.archive.org/9/items/v40001-0040/v9.8.ia.mp4" preload="auto"></video>
+        </div>
+        
+        <!-- Video 14.1 -->
+        <div class="video-container" id="video14-1-container">
+            <video id="video14-1" src="https://ia801605.us.archive.org/9/items/v40001-0040/v9.9.ia.mp4" preload="auto"></video>
+        </div>
+        
+        <!-- Coffee question -->
+        <div class="video-container" id="coffee-question-container">
+            <img src="https://ia801605.us.archive.org/9/items/v40001-0040/pic_010.png" style="width: 100%; height: 100%; object-fit: contain; background-color: #000;">
+            <div class="question-container">
+                <h3>ما اسم هذا المكون؟</h3>
+                <div class="choices-grid">
+                    <button class="choice-btn" data-answer="wrong">عويدي</button>
+                    <button class="choice-btn" data-answer="wrong">هيل</button>
+                    <button class="choice-btn" data-answer="wrong">زعفران</button>
+                    <button class="choice-btn" data-answer="correct">قهوة</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Video 15: Collection complete -->
+        <div class="video-container" id="video15-container">
+            <video id="video15" src="https://ia601605.us.archive.org/9/items/v40001-0040/v9.11.ia.mp4" preload="auto"></video>
+        </div>
+        
+        <!-- Empty cabinet final -->
+        <div class="video-container" id="empty-cabinet-container">
+            <img src="https://ia801605.us.archive.org/9/items/v40001-0040/pic_011.png" style="width: 100%; height: 100%; object-fit: contain; background-color: #000;">
+            <button class="back-button" data-target="video6">رجوع</button>
+        </div>
+        
+        <!-- Video 20: Coffee preparation -->
+        <div class="video-container" id="video20-container">
+            <video id="video20" src="https://ia601006.us.archive.org/1/items/v3rer56/v10.ia.mp4" preload="auto"></video>
+        </div>
+        
+        <!-- Video 21: Grinding introduction -->
+        <div class="video-container" id="video21-container">
+            <video id="video21" src="https://ia601006.us.archive.org/1/items/v3rer56/v11.ia.mp4" preload="auto"></video>
+        </div>
+        
+        <!-- Mortar image with info (for coffee grinding) -->
+        <div class="video-container" id="mortar-image-container">
+            <img src="https://ia601006.us.archive.org/1/items/v3rer56/pic_012.png" style="width: 100%; height: 100%; object-fit: contain; background-color: #000;">
+            <div class="grind-info-container" id="grind-info">
+                <h3>أداة النجر (الهاون)</h3>
+                <div class="grind-info-text">
+                    يستخدم سابقاً لطحن القهوة، ويميزه صوته العالي ونغمته اللي يسمعها الجيران والمارة فيعرفون ان فيه قهوة تتسوى فياتون لشرب القهوة.
+                </div>
+                <button class="understand-btn" id="understand-btn">فهمت</button>
+            </div>
+            <button class="grind-button" id="grind-button" style="display: none;">طحن بالنجر</button>
+            <div class="grind-counter" id="grind-counter" style="display: none;">
+                <div class="counter-dot"></div>
+                <div class="counter-dot"></div>
+                <div class="counter-dot"></div>
+            </div>
+            <button class="transfer-coffee-btn" id="transfer-coffee-btn" style="display: none;">نقل القهوة</button>
+            <button class="transfer-spices-btn" id="transfer-spices-btn" style="display: none;">انقل بهارات القهوة</button>
+        </div>
+        
+
+        
+        <!-- Video 22: Grinding action -->
+        <div class="video-container" id="video22-container">
+            <video id="video22" src="https://ia601006.us.archive.org/1/items/v3rer56/v12.ia.mp4" preload="auto"></video>
+        </div>
+        
+        <!-- Video 23: Transfer coffee -->
+        <div class="video-container" id="video23-container">
+            <video id="video23" src="https://ia601006.us.archive.org/1/items/v3rer56/v13.ia.mp4" preload="auto"></video>
+        </div>
+        
+        <!-- Video 24: Transfer spices -->
+        <div class="video-container" id="video24-container">
+            <video id="video24" src="https://ia601006.us.archive.org/1/items/v3rer56/v14.ia.mp4" preload="auto"></video>
+        </div>
+        
+        <!-- Video 25: Final preparation -->
+        <div class="video-container" id="video25-container">
+            <video id="video25" src="https://ia601006.us.archive.org/1/items/v3rer56/v15.ia.mp4" preload="auto"></video>
+        </div>
+        
+        <!-- Qamqam image -->
+        <div class="video-container" id="qamqam-container">
+            <img src="https://ia601006.us.archive.org/1/items/v3rer56/pic_013.png" style="width: 100%; height: 100%; object-fit: contain; background-color: #000;">
+            <button class="pour-water-btn" id="pour-water-btn">صب الماء</button>
+            <button class="back-button" data-target="video6">رجوع</button>
+        </div>
+        
+        <!-- Video 30: Pour water -->
+        <div class="video-container" id="video30-container">
+            <video id="video30" src="https://ia601006.us.archive.org/1/items/v3rer56/v16.ia.mp4" preload="auto"></video>
+        </div>
+        
+        <!-- Video 31: Water pouring continues -->
+        <div class="video-container" id="video31-container">
+            <video id="video31" src="https://ia801006.us.archive.org/1/items/v3rer56/v17.ia.mp4" preload="auto"></video>
+        </div>
+        
+        <!-- Video 32: Brewing loop -->
+        <div class="video-container" id="video32-container">
+            <video id="video32" src="https://ia801006.us.archive.org/1/items/v3rer56/v18.ia.mp4" loop preload="auto"></video>
+            <button class="coffee-ready-btn" id="coffee-ready-btn">جمع (خلصت القهوة)</button>
+        </div>
+        
+        <!-- Video 33: Coffee collection -->
+        <div class="video-container" id="video33-container">
+            <video id="video33" src="https://ia601006.us.archive.org/1/items/v3rer56/v19.ia.mp4" preload="auto"></video>
+        </div>
+        
+        <!-- Video 34: Pour into dallah loop -->
+        <div class="video-container" id="video34-container">
+            <video id="video34" src="https://ia601006.us.archive.org/1/items/v3rer56/v20.ia.mp4" loop preload="auto"></video>
+            <button class="pour-dallah-btn" id="pour-dallah-btn">صب القهوة في الدله</button>
+        </div>
+        
+        <!-- Video 35: Pouring into dallah -->
+        <div class="video-container" id="video35-container">
+            <video id="video35" src="https://ia601006.us.archive.org/1/items/v3rer56/v21.ia.mp4" preload="auto"></video>
+        </div>
+        
+        <!-- Video 35.1: Additional step -->
+        <div class="video-container" id="video35-1-container">
+            <video id="video35-1" src="https://ia601006.us.archive.org/1/items/v3rer56/v24.ia.mp4" preload="auto"></video>
+        </div>
+        
+        <!-- Video 36: Final preparation loop -->
+        <div class="video-container" id="video36-container">
+            <video id="video36" src="https://ia601006.us.archive.org/1/items/v3rer56/v25.ia.mp4" loop preload="auto"></video>
+            <button class="serve-guests-btn" id="serve-guests-btn">القهوة جهزت (الحين نقهوي الضيوف)</button>
+        </div>
+        
+        <!-- Video 40: Serving coffee -->
+        <div class="video-container" id="video40-container">
+            <video id="video40" src="https://ia601006.us.archive.org/1/items/v3rer56/v27.ia.mp4" loop preload="auto"></video>
+            <div class="question-container" id="serving-start-question">
+                <h3>بدء صب القهوة من:</h3>
+                <div class="choices-grid">
+                    <button class="choice-btn" data-answer="wrong">يسار</button>
+                    <button class="choice-btn" data-answer="wrong">المنتصف</button>
+                    <button class="choice-btn" data-answer="correct">يمين</button>
+                </div>
+            </div>
+            <button class="back-button" data-target="video7">رجوع</button>
+        </div>
+        
+        <!-- Video 41: First guest -->
+        <div class="video-container" id="video41-container">
+            <video id="video41" src="https://ia601006.us.archive.org/1/items/v3rer56/v28.1.ia.mp4" preload="auto"></video>
+        </div>
+        
+        <!-- Guest 1 question -->
+        <div class="video-container" id="guest1-question-container">
+            <img src="https://ia801006.us.archive.org/1/items/v3rer56/pic_015.png" style="width: 100%; height: 100%; object-fit: contain; background-color: #000;">
+            <div class="question-container">
+                <h3>مقدار القهوة في الفنجال:</h3>
+                <div class="cup-choices-grid">
+                    <div class="cup-choice" data-answer="correct">
+                        <img src="https://i.pinimg.com/736x/79/a7/d3/79a7d31148ad346ab4a257f06f336b50.jpg" alt="ربع">
+                        <span>ربع</span>
+                    </div>
+                    <div class="cup-choice" data-answer="wrong">
+                        <img src="https://i.pinimg.com/736x/4f/3d/da/4f3ddaf13fc46a52c36d4ee4696e5e44.jpg" alt="نص">
+                        <span>نص</span>
+                    </div>
+                    <div class="cup-choice" data-answer="wrong">
+                        <img src="https://i.pinimg.com/736x/9b/83/1e/9b831eb641b7fbc7a8b67278b4eb8784.jpg" alt="فل">
+                        <span>فل</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Video 42: Second guest -->
+        <div class="video-container" id="video42-container">
+            <video id="video42" src="https://ia801006.us.archive.org/1/items/v3rer56/v28.2.ia.mp4" preload="auto"></video>
+        </div>
+        
+        <!-- Guest 2 question -->
+        <div class="video-container" id="guest2-question-container">
+            <img src="https://ia801006.us.archive.org/1/items/v3rer56/pic_016.png" style="width: 100%; height: 100%; object-fit: contain; background-color: #000;">
+            <div class="question-container">
+                <h3>مقدار القهوة في الفنجال:</h3>
+                <div class="cup-choices-grid">
+                    <div class="cup-choice" data-answer="correct">
+                        <img src="https://i.pinimg.com/736x/79/a7/d3/79a7d31148ad346ab4a257f06f336b50.jpg" alt="ربع">
+                        <span>ربع</span>
+                    </div>
+                    <div class="cup-choice" data-answer="wrong">
+                        <img src="https://i.pinimg.com/736x/4f/3d/da/4f3ddaf13fc46a52c36d4ee4696e5e44.jpg" alt="نص">
+                        <span>نص</span>
+                    </div>
+                    <div class="cup-choice" data-answer="wrong">
+                        <img src="https://i.pinimg.com/736x/9b/83/1e/9b831eb641b7fbc7a8b67278b4eb8784.jpg" alt="فل">
+                        <span>فل</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Video 43: Third guest -->
+        <div class="video-container" id="video43-container">
+            <video id="video43" src="https://ia801006.us.archive.org/1/items/v3rer56/v28.3.ia.mp4" preload="auto"></video>
+        </div>
+        
+        <!-- Guest 3 question -->
+        <div class="video-container" id="guest3-question-container">
+            <img src="https://ia801006.us.archive.org/1/items/v3rer56/pic_017.png" style="width: 100%; height: 100%; object-fit: contain; background-color: #000;">
+            <div class="question-container">
+                <h3>مقدار القهوة في الفنجال:</h3>
+                <div class="cup-choices-grid">
+                    <div class="cup-choice" data-answer="correct">
+                        <img src="https://i.pinimg.com/736x/79/a7/d3/79a7d31148ad346ab4a257f06f336b50.jpg" alt="ربع">
+                        <span>ربع</span>
+                    </div>
+                    <div class="cup-choice" data-answer="wrong">
+                        <img src="https://i.pinimg.com/736x/4f/3d/da/4f3ddaf13fc46a52c36d4ee4696e5e44.jpg" alt="نص">
+                        <span>نص</span>
+                    </div>
+                    <div class="cup-choice" data-answer="wrong">
+                        <img src="https://i.pinimg.com/736x/9b/83/1e/9b831eb641b7fbc7a8b67278b4eb8784.jpg" alt="فل">
+                        <span>فل</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Video 44: Final serving -->
+        <div class="video-container" id="video44-container">
+            <video id="video44" src="https://ia601006.us.archive.org/1/items/v3rer56/v28.ia.mp4" preload="auto"></video>
+        </div>
+        
+        <!-- Video 45: Transition -->
+        <div class="video-container" id="video45-container">
+            <video id="video45" src="https://ia601006.us.archive.org/1/items/v3rer56/v29.ia.mp4" preload="auto"></video>
+        </div>
+        
+        <!-- Video 46: Final serving decision -->
+        <div class="video-container" id="video46-container">
+            <video id="video46" src="https://ia601006.us.archive.org/1/items/v3rer56/v30.ia.mp4" loop preload="auto"></video>
+            <div class="serving-decisions">
+                <div class="decision-box" data-guest="1">
+                    <span class="decision-text">صب له</span>
+                </div>
+                <div class="decision-box" data-guest="2">
+                    <span class="decision-text">صب له</span>
+                </div>
+                <div class="decision-box" data-guest="3">
+                    <span class="decision-text">صب له</span>
+                </div>
+            </div>
+            <div class="decision-hint">اضغط على المربع لتغييره</div>
+            <button class="final-decision-btn" id="final-decision-btn">تأكيد القرار</button>
+        </div>
+        
+        <!-- Game End Screen -->
+        <div class="video-container" id="game-end-container">
+            <div class="game-end-screen">
+                <div class="end-content">
+                    <h1>🎉 انتهت اللعبة 🎉</h1>
+                    <div class="performance-message" id="performance-message"></div>
+                    <div class="follow-section">
+                        <p>إذا أعجبتك اللعبة تابعني على حساباتي</p>
+                        <p>أضيف ألعاب ومقاطع مفيدة يومياً 😎✌</p>
+                        <a href="https://faisalbneid.com/" target="_blank" class="follow-link">
+                            🎮 مزيد من الألعاب وحساباتي
+                        </a>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+        
+        <!-- Ingredients Inventory -->
+        <div class="ingredients-inventory" id="ingredients-inventory"></div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const startScreen = document.querySelector('.start-screen');
+            const startButton = document.querySelector('.start-button');
+            const loadingScreen = document.querySelector('.loading-screen');
+            const progressBar = document.querySelector('.progress');
+            const errorMessage = document.getElementById('error-message');
+            
+            // Get all videos with their URLs - prioritized by game flow
+            const priorityVideoData = [
+                // Critical start videos (highest priority)
+                { id: 'video1', url: 'https://ia600907.us.archive.org/24/items/v35qaa/v35qaa.mp4', priority: 1 },
+                { id: 'video1-1', url: 'https://ia600907.us.archive.org/24/items/v35qaa/0818%283%29.mp4', priority: 1 },
+                { id: 'video-leave', url: 'https://ia601006.us.archive.org/1/items/v3rer56/v31.ia.mp4', priority: 1 },
+                { id: 'video2', url: 'https://ia601605.us.archive.org/9/items/v40001-0040/v10.ia.mp4', priority: 1 },
+                { id: 'video3', url: 'https://ia601605.us.archive.org/9/items/v40001-0040/v20.ia.mp4', priority: 1 },
+                { id: 'transition1', url: 'https://ia601605.us.archive.org/9/items/v40001-0040/v4.ia.mp4', priority: 1 },
+                { id: 'transition2', url: 'https://ia601605.us.archive.org/9/items/v40001-0040/v3.ia.mp4', priority: 1 },
+                
+                // Early exploration videos (medium priority)
+                { id: 'video6', url: 'https://ia601605.us.archive.org/9/items/v40001-0040/v5.ia.mp4', priority: 2 },
+                { id: 'video7', url: 'https://ia601006.us.archive.org/1/items/v3rer56/v26.ia.mp4', priority: 2 },
+                { id: 'video10', url: 'https://ia801605.us.archive.org/9/items/v40001-0040/v8.ia.mp4', priority: 2 },
+                
+                // Ingredient collection videos (medium priority)
+                { id: 'video11', url: 'https://ia801605.us.archive.org/9/items/v40001-0040/v9.2.ia.mp4', priority: 2 },
+                { id: 'video12', url: 'https://ia801605.us.archive.org/9/items/v40001-0040/v9.3.ia.mp4', priority: 2 },
+                { id: 'video12-1', url: 'https://ia801605.us.archive.org/9/items/v40001-0040/v9.4.ia.mp4', priority: 2 },
+                { id: 'video13', url: 'https://ia801605.us.archive.org/9/items/v40001-0040/v9.5.ia.mp4', priority: 2 },
+                { id: 'video13-1', url: 'https://ia801605.us.archive.org/9/items/v40001-0040/v9.70.ia.mp4', priority: 2 },
+                { id: 'video14', url: 'https://ia601605.us.archive.org/9/items/v40001-0040/v9.8.ia.mp4', priority: 2 },
+                { id: 'video14-1', url: 'https://ia801605.us.archive.org/9/items/v40001-0040/v9.9.ia.mp4', priority: 2 },
+                { id: 'video15', url: 'https://ia601605.us.archive.org/9/items/v40001-0040/v9.11.ia.mp4', priority: 2 },
+                
+                // Coffee preparation videos (lower priority)
+                { id: 'video20', url: 'https://ia601006.us.archive.org/1/items/v3rer56/v10.ia.mp4', priority: 3 },
+                { id: 'video21', url: 'https://ia601006.us.archive.org/1/items/v3rer56/v11.ia.mp4', priority: 3 },
+                { id: 'video22', url: 'https://ia601006.us.archive.org/1/items/v3rer56/v12.ia.mp4', priority: 3 },
+                { id: 'video23', url: 'https://ia601006.us.archive.org/1/items/v3rer56/v13.ia.mp4', priority: 3 },
+                { id: 'video24', url: 'https://ia601006.us.archive.org/1/items/v3rer56/v14.ia.mp4', priority: 3 },
+                { id: 'video25', url: 'https://ia601006.us.archive.org/1/items/v3rer56/v15.ia.mp4', priority: 3 },
+                { id: 'video30', url: 'https://ia601006.us.archive.org/1/items/v3rer56/v16.ia.mp4', priority: 3 },
+                { id: 'video31', url: 'https://ia801006.us.archive.org/1/items/v3rer56/v17.ia.mp4', priority: 3 },
+                { id: 'video32', url: 'https://ia801006.us.archive.org/1/items/v3rer56/v18.ia.mp4', priority: 3 },
+                { id: 'video33', url: 'https://ia601006.us.archive.org/1/items/v3rer56/v19.ia.mp4', priority: 3 },
+                { id: 'video34', url: 'https://ia601006.us.archive.org/1/items/v3rer56/v20.ia.mp4', priority: 3 },
+                { id: 'video35', url: 'https://ia601006.us.archive.org/1/items/v3rer56/v21.ia.mp4', priority: 3 },
+                { id: 'video35-1', url: 'https://ia601006.us.archive.org/1/items/v3rer56/v24.ia.mp4', priority: 3 },
+                { id: 'video36', url: 'https://ia601006.us.archive.org/1/items/v3rer56/v25.ia.mp4', priority: 3 },
+                
+                // Serving videos (lowest priority - can load in background)
+                { id: 'video40', url: 'https://ia601006.us.archive.org/1/items/v3rer56/v27.ia.mp4', priority: 4 },
+                { id: 'video41', url: 'https://ia601006.us.archive.org/1/items/v3rer56/v28.1.ia.mp4', priority: 4 },
+                { id: 'video42', url: 'https://ia801006.us.archive.org/1/items/v3rer56/v28.2.ia.mp4', priority: 4 },
+                { id: 'video43', url: 'https://ia601006.us.archive.org/1/items/v3rer56/v28.3.ia.mp4', priority: 4 },
+                { id: 'video44', url: 'https://ia601006.us.archive.org/1/items/v3rer56/v28.ia.mp4', priority: 4 },
+                { id: 'video45', url: 'https://ia601006.us.archive.org/1/items/v3rer56/v29.ia.mp4', priority: 4 },
+                { id: 'video46', url: 'https://ia601006.us.archive.org/1/items/v3rer56/v30.ia.mp4', priority: 4 }
+            ];
+            
+            // Sort by priority for loading order
+            const videoData = priorityVideoData.sort((a, b) => a.priority - b.priority);
+            
+            const allVideos = videoData.map(data => document.getElementById(data.id));
+            let currentVideo = null;
+            let totalLoaded = 0;
+            let totalToLoad = allVideos.length;
+            
+            // Preload videos in priority order with progressive loading
+            function preloadVideos() {
+                loadingScreen.style.display = 'flex';
+                
+                let currentPriorityIndex = 0;
+                let priorityGroups = {};
+                
+                // Group videos by priority
+                videoData.forEach(data => {
+                    if (!priorityGroups[data.priority]) {
+                        priorityGroups[data.priority] = [];
+                    }
+                    priorityGroups[data.priority].push(data);
+                });
+                
+                const priorities = Object.keys(priorityGroups).sort((a, b) => a - b);
+                
+                function loadPriorityGroup(priorityLevel) {
+                    const group = priorityGroups[priorityLevel];
+                    if (!group) return;
+                    
+                    console.log(`Loading priority ${priorityLevel} videos (${group.length} videos)...`);
+                    
+                    group.forEach((data, index) => {
+                        // Add delay between videos in same priority to prevent overwhelming
+                        setTimeout(() => {
+                            loadSingleVideo(data, priorityLevel);
+                        }, index * 200);
+                    });
+                }
+                
+                function loadSingleVideo(data, priority) {
+                    const video = document.getElementById(data.id);
+                    
+                    if (!video) {
+                        console.log(`Video element ${data.id} not found, skipping...`);
+                        totalLoaded++;
+                        updateLoadingProgress();
+                        checkNextPriority();
+                        return;
+                    }
+                    
+                    // Set up video properties
+                    video.setAttribute('playsinline', '');
+                    video.setAttribute('webkit-playsinline', '');
+                    video.removeAttribute('controls');
+                    video.setAttribute('controlsList', 'nodownload nofullscreen noremoteplaybook');
+                    video.disablePictureInPicture = true;
+                    video.muted = false;
+                    video.preload = 'auto';
+                    
+                    if (video.src !== data.url) {
+                        video.src = data.url;
+                    }
+                    
+                    let videoLoaded = false;
+                    
+                    const onVideoReady = () => {
+                        if (!videoLoaded) {
+                            videoLoaded = true;
+                            totalLoaded++;
+                            console.log(`Video ${data.id} (P${priority}) loaded: ${totalLoaded}/${totalToLoad}`);
+                            updateLoadingProgress();
+                            checkNextPriority();
+                        }
+                    };
+                    
+                    video.addEventListener('loadeddata', onVideoReady, { once: true });
+                    video.addEventListener('canplay', onVideoReady, { once: true });
+                    
+                    video.addEventListener('error', (e) => {
+                        if (!videoLoaded) {
+                            videoLoaded = true;
+                            console.log(`Video ${data.id} error:`, e);
+                            totalLoaded++;
+                            updateLoadingProgress();
+                            checkNextPriority();
+                        }
+                    }, { once: true });
+                    
+                    // Longer timeout for better loading
+                    setTimeout(() => {
+                        if (!videoLoaded && video.readyState < 2) {
+                            videoLoaded = true;
+                            console.log(`Video ${data.id} timeout, continuing...`);
+                            totalLoaded++;
+                            updateLoadingProgress();
+                            checkNextPriority();
+                        }
+                    }, 12000);
+                    
+                    try {
+                        video.load();
+                    } catch (e) {
+                        console.log(`Error loading video ${data.id}:`, e);
+                        if (!videoLoaded) {
+                            videoLoaded = true;
+                            totalLoaded++;
+                            updateLoadingProgress();
+                            checkNextPriority();
+                        }
+                    }
+                }
+                
+                function checkNextPriority() {
+                    // Check if current priority group is complete
+                    const currentPriority = priorities[currentPriorityIndex];
+                    const currentGroup = priorityGroups[currentPriority];
+                    
+                    if (currentGroup) {
+                        const loadedInGroup = currentGroup.filter(data => {
+                            const video = document.getElementById(data.id);
+                            return !video || video.readyState >= 2;
+                        }).length;
+                        
+                        // If priority 1 is mostly loaded (80%), start the game
+                        if (currentPriority == 1 && loadedInGroup >= Math.ceil(currentGroup.length * 0.8)) {
+                            if (currentPriorityIndex === 0) {
+                                console.log('Priority 1 videos mostly loaded, starting game...');
+                                setTimeout(() => {
+                                    if (document.querySelector('.loading-screen').style.display !== 'none') {
+                                        document.querySelector('.loading-text').textContent = 'تم تحميل الملفات الأساسية! جاري بدء اللعبة...';
+                                        setTimeout(() => {
+                                            loadingScreen.style.display = 'none';
+                                            startGame();
+                                        }, 1000);
+                                    }
+                                }, 2000);
+                            }
+                        }
+                        
+                        // Load next priority group if current is complete
+                        if (loadedInGroup >= currentGroup.length && currentPriorityIndex < priorities.length - 1) {
+                            currentPriorityIndex++;
+                            setTimeout(() => {
+                                loadPriorityGroup(priorities[currentPriorityIndex]);
+                            }, 500);
+                        }
+                    }
+                }
+                
+                // Start loading priority 1
+                loadPriorityGroup(priorities[0]);
+                
+                // Extended timeout for complete loading
+                setTimeout(() => {
+                    if (totalLoaded < totalToLoad) {
+                        console.log('Extended timeout reached, starting game anyway...');
+                        totalLoaded = totalToLoad;
+                        updateLoadingProgress();
+                    }
+                }, 25000);
+            }
+            
+            function updateLoadingProgress() {
+                const progress = (totalLoaded / totalToLoad) * 100;
+                progressBar.style.width = progress + '%';
+                
+                // More detailed loading messages
+                let loadingMessage = '';
+                if (progress < 25) {
+                    loadingMessage = `جاري تحميل الملفات الأساسية... ${Math.round(progress)}%`;
+                } else if (progress < 50) {
+                    loadingMessage = `جاري تحميل ملفات الاستكشاف... ${Math.round(progress)}%`;
+                } else if (progress < 75) {
+                    loadingMessage = `جاري تحميل ملفات إعداد القهوة... ${Math.round(progress)}%`;
+                } else if (progress < 100) {
+                    loadingMessage = `جاري تحميل ملفات تقديم القهوة... ${Math.round(progress)}%`;
+                } else {
+                    loadingMessage = 'تم التحميل! جاري بدء اللعبة...';
+                }
+                
+                document.querySelector('.loading-text').textContent = loadingMessage;
+                
+                if (totalLoaded >= totalToLoad) {
+                    setTimeout(() => {
+                        if (loadingScreen.style.display !== 'none') {
+                            loadingScreen.style.display = 'none';
+                            startGame();
+                        }
+                    }, 1000);
+                }
+            }
+            
+            function startGame() {
+                gameStats.startTime = new Date();
+                document.getElementById('video1-container').style.display = 'block';
+                document.getElementById('video1').play();
+                
+                document.getElementById('video1').addEventListener('ended', () => {
+                    document.getElementById('video1-container').style.display = 'none';
+                    switchToVideo('video1-1');
+                });
+            }
+            
+            function switchToVideo(targetId, transitionVideo = null) {
+                // Hide all video containers
+                document.querySelectorAll('.video-container').forEach(container => {
+                    container.style.display = 'none';
+                });
+                
+                if (transitionVideo) {
+                    // Play transition video first
+                    const transContainer = document.getElementById(transitionVideo + '-container');
+                    const transVid = document.getElementById(transitionVideo);
+                    transContainer.style.display = 'block';
+                    transVid.currentTime = 0;
+                    transVid.play();
+                    
+                    transVid.addEventListener('ended', function onEnded() {
+                        transContainer.style.display = 'none';
+                        document.getElementById(targetId + '-container').style.display = 'block';
+                        if (document.getElementById(targetId)) {
+                            document.getElementById(targetId).play();
+                        }
+                        currentVideo = targetId;
+                        updateNavigationDots();
+                        updateIngredientsInventory(); // Update inventory after video switch
+                        transVid.removeEventListener('ended', onEnded);
+                    }, { once: true });
+                } else {
+                    // Switch directly
+                    document.getElementById(targetId + '-container').style.display = 'block';
+                    if (document.getElementById(targetId)) {
+                        document.getElementById(targetId).play();
+                    }
+                    currentVideo = targetId;
+                    updateNavigationDots();
+                    updateIngredientsInventory(); // Update inventory after video switch
+                }
+            }
+            
+            function updateNavigationDots() {
+                // Show all dots first
+                document.querySelectorAll('.nav-dot').forEach(dot => {
+                    dot.style.display = 'block';
+                });
+                
+                // Hide specific dots based on current video
+                if (currentVideo === 'video2') {
+                    // Hide right dot in video2 (since we're already in video2)
+                    document.querySelectorAll('#video2-container .right-dot').forEach(dot => {
+                        dot.style.display = 'none';
+                    });
+                } else if (currentVideo === 'video3') {
+                    // Hide left dot in video3 (since we're already in video3)
+                    document.querySelectorAll('#video3-container .left-dot').forEach(dot => {
+                        dot.style.display = 'none';
+                    });
+                }
+            }
+            
+            // Welcome choices functionality
+            function setupWelcomeChoices() {
+                const welcomeChoices = document.querySelectorAll('.welcome-choice-btn');
+                
+                welcomeChoices.forEach(choice => {
+                    choice.addEventListener('click', function() {
+                        const action = this.getAttribute('data-action');
+                        
+                        if (action === 'welcome') {
+                            console.log('ترحيب صحيح - الانتقال للفيديو 2');
+                            switchToVideo('video2');
+                        } else if (action === 'leave') {
+                            console.log('ضغط اطلعوا - تشغيل فيديو الطرد');
+                            switchToVideo('video-leave');
+                        }
+                    });
+                });
+            }
+            
+            // Video leave ended - return to welcome choices
+            document.getElementById('video-leave').addEventListener('ended', function() {
+                console.log('فيديو اطلعوا انتهى - العودة لخيارات الترحيب');
+                document.getElementById('video-leave-container').style.display = 'none';
+                document.getElementById('video1-1-container').style.display = 'block';
+                document.getElementById('video1-1').play();
+            });
+            
+            // Initialize welcome choices
+            setTimeout(() => {
+                setupWelcomeChoices();
+            }, 1000);
+            
+            // Navigation dots with transitions
+            document.querySelectorAll('.nav-dot').forEach(dot => {
+                dot.addEventListener('click', function() {
+                    const target = this.getAttribute('data-target');
+                    const transition = this.getAttribute('data-transition');
+                    if (transition) {
+                        switchToVideo(target, transition);
+                    } else {
+                        switchToVideo(target);
+                    }
+                });
+            });
+            
+            // Explore buttons
+            document.querySelectorAll('.explore-button').forEach(button => {
+                button.addEventListener('click', function() {
+                    const target = this.getAttribute('data-target');
+                    switchToVideo(target);
+                });
+            });
+            
+            // Back buttons
+            document.querySelectorAll('.back-button').forEach(button => {
+                button.addEventListener('click', function() {
+                    const target = this.getAttribute('data-target');
+                    switchToVideo(target);
+                });
+            });
+            
+            // Ingredients system
+            let collectedIngredients = [];
+            let dallahAdded = false;
+            let grindingState = {
+                coffeeGrinds: 3,
+                coffeeGround: false,
+                spicesStarted: false,
+                spicesGround: false,
+                currentSpiceGrinds: 0
+            };
+            let gameStats = {
+                mistakes: 0,
+                currentGuest: 1,
+                startTime: null,
+                endTime: null
+            };
+            
+            const ingredientsData = {
+                'saffron': { name: 'زعفران', emoji: '🌼' },
+                'cardamom': { name: 'هيل', emoji: '🌿' },
+                'cinnamon': { name: 'عويدي', emoji: '🟤' },
+                'coffee': { name: 'قهوة', emoji: '☕' }
+            };
+            
+            function addIngredient(ingredientId) {
+                if (!collectedIngredients.includes(ingredientId)) {
+                    collectedIngredients.push(ingredientId);
+                    updateIngredientsInventory();
+                    
+                    // Show alert in video6 if all ingredients collected
+                    if (collectedIngredients.length === 4) {
+                        document.getElementById('ingredients-alert').style.display = 'block';
+                    }
+                }
+            }
+            
+            function updateIngredientsInventory() {
+                const inventory = document.getElementById('ingredients-inventory');
+                inventory.innerHTML = '';
+                
+                // Add regular ingredients
+                collectedIngredients.forEach(ingredientId => {
+                    const ingredient = ingredientsData[ingredientId];
+                    if (ingredient) {
+                        const ingredientElement = document.createElement('div');
+                        ingredientElement.className = 'ingredient-item';
+                        ingredientElement.innerHTML = ingredient.emoji;
+                        ingredientElement.title = ingredient.name;
+                        ingredientElement.setAttribute('data-ingredient', ingredientId);
+                        
+                        inventory.appendChild(ingredientElement);
+                    }
+                });
+                
+                // Add dallah if it was previously added
+                if (dallahAdded && !inventory.querySelector('.dallah-item')) {
+                    const dallahElement = document.createElement('div');
+                    dallahElement.className = 'dallah-item';
+                    dallahElement.title = 'دلة القهوة';
+                    inventory.appendChild(dallahElement);
+                    addDallahClickHandler(dallahElement);
+                }
+                
+                // Add click handlers after elements are created
+                setTimeout(() => {
+                    addIngredientClickHandlers();
+                }, 100);
+            }
+            
+            function addIngredientClickHandlers() {
+                const inventory = document.getElementById('ingredients-inventory');
+                const ingredients = inventory.querySelectorAll('.ingredient-item');
+                
+                ingredients.forEach(ingredient => {
+                    const ingredientId = ingredient.getAttribute('data-ingredient');
+                    
+                    // Remove existing event listeners by cloning
+                    const newIngredient = ingredient.cloneNode(true);
+                    ingredient.parentNode.replaceChild(newIngredient, ingredient);
+                    
+                    // Add coffee click handler if conditions are met
+                    if (ingredientId === 'coffee' && currentVideo === 'video6' && collectedIngredients.length === 4) {
+                        newIngredient.style.cursor = 'pointer';
+                        newIngredient.style.border = '3px solid #FF8C00';
+                        newIngredient.style.animation = 'pulse 2s infinite';
+                        newIngredient.style.boxShadow = '0 0 15px rgba(255, 140, 0, 0.6)';
+                        
+                        newIngredient.addEventListener('click', function() {
+                            console.log('ضغط على القهوة - تشغيل فيديو 20');
+                            
+                            // Switch to video 20
+                            switchToVideo('video20');
+                        });
+                    }
+                });
+            }
+            
+
+            
+            // Cabinet functionality
+            document.getElementById('open-cabinet-btn').addEventListener('click', function() {
+                console.log('فتح الدولاب - تشغيل فيديو 10');
+                switchToVideo('video10');
+            });
+            
+            // Video 10 ended - show cabinet image
+            document.getElementById('video10').addEventListener('ended', function() {
+                console.log('فيديو 10 انتهى - عرض صورة الدولاب');
+                document.getElementById('video10-container').style.display = 'none';
+                document.getElementById('cabinet-image-container').style.display = 'block';
+            });
+            
+            // Cabinet text click - start ingredient collection
+            document.querySelector('.cabinet-text').addEventListener('click', function() {
+                console.log('بدء جمع المكونات - تشغيل فيديو 11');
+                switchToVideo('video11');
+            });
+            
+            // Video 11 ended - show saffron question
+            document.getElementById('video11').addEventListener('ended', function() {
+                console.log('فيديو 11 انتهى - عرض سؤال الزعفران');
+                document.getElementById('video11-container').style.display = 'none';
+                document.getElementById('saffron-question-container').style.display = 'block';
+            });
+            
+            // Question handlers
+            function handleQuestionAnswer(questionContainer, correctAnswer, nextVideo, ingredientId) {
+                const choices = questionContainer.querySelectorAll('.choice-btn');
+                
+                choices.forEach(choice => {
+                    choice.addEventListener('click', function() {
+                        const answer = this.getAttribute('data-answer');
+                        
+                        if (answer === 'correct') {
+                            this.classList.add('correct');
+                            addIngredient(ingredientId);
+                            
+                            setTimeout(() => {
+                                switchToVideo(nextVideo);
+                            }, 1500);
+                        } else {
+                            this.classList.add('wrong');
+                            
+                            setTimeout(() => {
+                                // Reset question
+                                choices.forEach(c => {
+                                    c.classList.remove('correct', 'wrong');
+                                });
+                                
+                                // Show try again message
+                                const tryAgain = document.createElement('div');
+                                tryAgain.className = 'error-message';
+                                tryAgain.textContent = 'أعد المحاولة';
+                                tryAgain.style.display = 'block';
+                                questionContainer.appendChild(tryAgain);
+                                
+                                setTimeout(() => {
+                                    tryAgain.remove();
+                                }, 2000);
+                            }, 1000);
+                        }
+                    });
+                });
+            }
+            
+            // Setup all question handlers
+            handleQuestionAnswer(
+                document.getElementById('saffron-question-container'),
+                'زعفران',
+                'video12',
+                'saffron'
+            );
+            
+            handleQuestionAnswer(
+                document.getElementById('cardamom-question-container'),
+                'هيل',
+                'video13',
+                'cardamom'
+            );
+            
+            handleQuestionAnswer(
+                document.getElementById('cinnamon-question-container'),
+                'عويدي',
+                'video14',
+                'cinnamon'
+            );
+            
+            handleQuestionAnswer(
+                document.getElementById('coffee-question-container'),
+                'قهوة',
+                'video15',
+                'coffee'
+            );
+            
+            // Video sequence handlers
+            document.getElementById('video12').addEventListener('ended', function() {
+                switchToVideo('video12-1');
+            });
+            
+            document.getElementById('video12-1').addEventListener('ended', function() {
+                document.getElementById('video12-1-container').style.display = 'none';
+                document.getElementById('cardamom-question-container').style.display = 'block';
+            });
+            
+            document.getElementById('video13').addEventListener('ended', function() {
+                switchToVideo('video13-1');
+            });
+            
+            document.getElementById('video13-1').addEventListener('ended', function() {
+                document.getElementById('video13-1-container').style.display = 'none';
+                document.getElementById('cinnamon-question-container').style.display = 'block';
+            });
+            
+            document.getElementById('video14').addEventListener('ended', function() {
+                switchToVideo('video14-1');
+            });
+            
+            document.getElementById('video14-1').addEventListener('ended', function() {
+                document.getElementById('video14-1-container').style.display = 'none';
+                document.getElementById('coffee-question-container').style.display = 'block';
+            });
+            
+            document.getElementById('video15').addEventListener('ended', function() {
+                console.log('فيديو 15 انتهى - عرض الدولاب الفارغ');
+                document.getElementById('video15-container').style.display = 'none';
+                document.getElementById('empty-cabinet-container').style.display = 'block';
+            });
+            
+            // Video 20 ended - check context (coffee or spices)
+            document.getElementById('video20').addEventListener('ended', function() {
+                if (grindingState.spicesStarted) {
+                    console.log('فيديو 20 انتهى (للبهارات) - العودة لصورة النجر مع زر الطحن');
+                    document.getElementById('video20-container').style.display = 'none';
+                    document.getElementById('mortar-image-container').style.display = 'block';
+                    document.getElementById('grind-button').style.display = 'block';
+                    document.getElementById('grind-button').textContent = 'طحن بالنجر';
+                } else {
+                    console.log('فيديو 20 انتهى (للقهوة) - الانتقال للفيديو 21');
+                    switchToVideo('video21');
+                }
+            });
+            
+
+            
+            // Video 21 ended - show mortar image
+            document.getElementById('video21').addEventListener('ended', function() {
+                console.log('فيديو 21 انتهى - عرض صورة النجر');
+                document.getElementById('video21-container').style.display = 'none';
+                document.getElementById('mortar-image-container').style.display = 'block';
+            });
+            
+            // Understand button - hide info and show grind button
+            document.getElementById('understand-btn').addEventListener('click', function() {
+                console.log('ضغط فهمت - إخفاء المعلومات وإظهار زر الطحن');
+                document.getElementById('grind-info').style.display = 'none';
+                document.getElementById('grind-button').style.display = 'block';
+                document.getElementById('grind-counter').style.display = 'flex';
+            });
+            
+            // Grind button functionality
+            document.getElementById('grind-button').addEventListener('click', function() {
+                if (grindingState.spicesStarted) {
+                    console.log('ضغط طحن بالنجر للبهارات - تشغيل فيديو 22');
+                    // Hide grind button temporarily
+                    document.getElementById('grind-button').style.display = 'none';
+                    switchToVideo('video22');
+                    
+                    // After video ends, check if all spices are complete
+                    setTimeout(() => {
+                        checkSpicesComplete();
+                    }, 3000);
+                } else {
+                    console.log(`ضغط طحن بالنجر - المرة ${4 - grindingState.coffeeGrinds}`);
+                    
+                    // Play grinding video
+                    switchToVideo('video22');
+                    
+                    // Decrease grind count
+                    grindingState.coffeeGrinds--;
+                    
+                    // Update counter dots
+                    const counterDots = document.querySelectorAll('#grind-counter .counter-dot');
+                    if (counterDots[grindingState.coffeeGrinds]) {
+                        counterDots[grindingState.coffeeGrinds].style.display = 'none';
+                    }
+                    
+                    // Check if grinding is complete (after 3rd grind)
+                    if (grindingState.coffeeGrinds === 0) {
+                        document.getElementById('grind-counter').style.display = 'none';
+                        document.getElementById('grind-button').style.display = 'none';
+                        grindingState.coffeeGround = true;
+                    }
+                }
+            });
+            
+            // Video 22 ended - return to appropriate mortar
+            document.getElementById('video22').addEventListener('ended', function() {
+                console.log('فيديو 22 انتهى - العودة لصورة النجر المناسبة');
+                document.getElementById('video22-container').style.display = 'none';
+                
+                // Check if coffee grinding is complete (after 3rd grind)
+                if (grindingState.coffeeGrinds === 0 && !grindingState.spicesStarted) {
+                    // After 3rd coffee grind - show first mortar with transfer and grind buttons
+                    document.getElementById('mortar-image-container').style.display = 'block';
+                    document.getElementById('transfer-coffee-btn').style.display = 'block';
+                    document.getElementById('grind-button').style.display = 'block';
+                    document.getElementById('grind-button').textContent = 'طحن بالنجر';
+                } else if (grindingState.coffeeGrinds > 0) {
+                    // Still grinding coffee - return to first mortar
+                    document.getElementById('mortar-image-container').style.display = 'block';
+                } else if (grindingState.spicesStarted && !grindingState.spicesGround) {
+                    // Grinding spices - return to first mortar with grind button
+                    document.getElementById('mortar-image-container').style.display = 'block';
+                    document.getElementById('grind-button').style.display = 'block';
+                    document.getElementById('grind-button').textContent = 'طحن بالنجر';
+                } else if (grindingState.spicesGround) {
+                    // All spices ground - show transfer spices button
+                    document.getElementById('mortar-image-container').style.display = 'block';
+                    document.getElementById('transfer-spices-btn').style.display = 'block';
+                }
+            });
+            
+            // Transfer coffee button (original)
+            document.getElementById('transfer-coffee-btn').addEventListener('click', function() {
+                console.log('ضغط نقل القهوة - تشغيل فيديو 23');
+                // Hide buttons before switching
+                document.getElementById('transfer-coffee-btn').style.display = 'none';
+                document.getElementById('grind-button').style.display = 'none';
+                switchToVideo('video23');
+            });
+            
+
+            
+            // Video 23 ended - return to first mortar with spice grinding alert
+            document.getElementById('video23').addEventListener('ended', function() {
+                console.log('فيديو 23 انتهى - العودة لصورة النجر الأولى مع تنبيه البهارات');
+                document.getElementById('video23-container').style.display = 'none';
+                document.getElementById('mortar-image-container').style.display = 'block';
+                
+                // Show spice grinding alert
+                const spiceAlert = document.createElement('div');
+                spiceAlert.className = 'grind-remaining-alert';
+                spiceAlert.textContent = 'اكمل طحن بهارات القهوة';
+                spiceAlert.style.display = 'block';
+                document.getElementById('mortar-image-container').appendChild(spiceAlert);
+                
+                grindingState.spicesStarted = true;
+                
+                // Make remaining ingredients clickable for spice grinding
+                makeRemainingIngredientsClickable();
+            });
+            
+            function makeRemainingIngredientsClickable() {
+                const inventory = document.getElementById('ingredients-inventory');
+                const ingredients = inventory.querySelectorAll('.ingredient-item');
+                
+                ingredients.forEach(ingredient => {
+                    const ingredientId = ingredient.getAttribute('data-ingredient');
+                    if (ingredientId !== 'coffee' && !ingredient.classList.contains('processed')) {
+                        ingredient.style.cursor = 'pointer';
+                        ingredient.style.border = '3px solid #FF8C00';
+                        ingredient.style.animation = 'pulse 2s infinite';
+                        
+                        // Remove existing listeners
+                        const newIngredient = ingredient.cloneNode(true);
+                        ingredient.parentNode.replaceChild(newIngredient, ingredient);
+                        
+                        newIngredient.addEventListener('click', function() {
+                            console.log(`ضغط على ${ingredientId} - تشغيل فيديو 20 ثم العودة للطحن`);
+                            
+                            // Mark this ingredient as processed
+                            newIngredient.classList.add('processed');
+                            newIngredient.style.opacity = '0.5';
+                            newIngredient.style.pointerEvents = 'none';
+                            newIngredient.style.border = '2px solid #D4AF37';
+                            newIngredient.style.animation = 'none';
+                            
+                            // Increment spice grind counter
+                            grindingState.currentSpiceGrinds++;
+                            
+                            // Play video 20 first, then return to mortar with grind button
+                            switchToVideo('video20');
+                        });
+                    }
+                });
+            }
+            
+            function checkSpicesComplete() {
+                console.log(`Current spice grinds: ${grindingState.currentSpiceGrinds}/1`);
+                
+                if (grindingState.currentSpiceGrinds >= 1) { // Only 1 spice grind needed
+                    grindingState.spicesGround = true;
+                    
+                    // Hide grind button and alert
+                    document.getElementById('grind-button').style.display = 'none';
+                    const alerts = document.querySelectorAll('.grind-remaining-alert');
+                    alerts.forEach(alert => alert.style.display = 'none');
+                    
+                    // Show transfer spices button
+                    document.getElementById('transfer-spices-btn').style.display = 'block';
+                    console.log('Spices ground! Showing transfer button.');
+                }
+            }
+            
+            // Transfer spices button
+            document.getElementById('transfer-spices-btn').addEventListener('click', function() {
+                console.log('ضغط انقل بهارات القهوة - تشغيل فيديو 24');
+                switchToVideo('video24');
+            });
+            
+            // Video 24 ended - play video 25
+            document.getElementById('video24').addEventListener('ended', function() {
+                console.log('فيديو 24 انتهى - تشغيل فيديو 25');
+                switchToVideo('video25');
+            });
+            
+            // Video 25 ended - show qamqam image
+            document.getElementById('video25').addEventListener('ended', function() {
+                console.log('فيديو 25 انتهى - عرض صورة القمقوم');
+                document.getElementById('video25-container').style.display = 'none';
+                document.getElementById('qamqam-container').style.display = 'block';
+            });
+            
+            // Pour water button
+            document.getElementById('pour-water-btn').addEventListener('click', function() {
+                console.log('ضغط صب الماء - تشغيل فيديو 30');
+                switchToVideo('video30');
+            });
+            
+            // Video 30 ended - play video 31
+            document.getElementById('video30').addEventListener('ended', function() {
+                console.log('فيديو 30 انتهى - تشغيل فيديو 31');
+                switchToVideo('video31');
+            });
+            
+            // Video 31 ended - play video 32 (loop)
+            document.getElementById('video31').addEventListener('ended', function() {
+                console.log('فيديو 31 انتهى - تشغيل فيديو 32 (متكرر)');
+                switchToVideo('video32');
+            });
+            
+            // Coffee ready button
+            document.getElementById('coffee-ready-btn').addEventListener('click', function() {
+                console.log('ضغط جمع (خلصت القهوة) - تشغيل فيديو 33');
+                
+                // Stop current video to prevent background audio
+                const currentVid = document.getElementById('video32');
+                if (currentVid) {
+                    currentVid.pause();
+                    currentVid.currentTime = 0;
+                }
+                
+                switchToVideo('video33');
+            });
+            
+            // Video 33 ended - play video 34 (loop)
+            document.getElementById('video33').addEventListener('ended', function() {
+                console.log('فيديو 33 انتهى - تشغيل فيديو 34 (متكرر)');
+                switchToVideo('video34');
+            });
+            
+            // Pour dallah button
+            document.getElementById('pour-dallah-btn').addEventListener('click', function() {
+                console.log('ضغط صب القهوة في الدله - تشغيل فيديو 35');
+                
+                // Stop current video to prevent background audio
+                const currentVid = document.getElementById('video34');
+                if (currentVid) {
+                    currentVid.pause();
+                    currentVid.currentTime = 0;
+                }
+                
+                switchToVideo('video35');
+            });
+            
+            // Video 35 ended - play video 35.1
+            document.getElementById('video35').addEventListener('ended', function() {
+                console.log('فيديو 35 انتهى - تشغيل فيديو 35.1');
+                switchToVideo('video35-1');
+            });
+            
+            // Video 35.1 ended - play video 36 (loop)
+            document.getElementById('video35-1').addEventListener('ended', function() {
+                console.log('فيديو 35.1 انتهى - تشغيل فيديو 36 (متكرر)');
+                switchToVideo('video36');
+            });
+            
+            // Serve guests button
+            document.getElementById('serve-guests-btn').addEventListener('click', function() {
+                console.log('ضغط القهوة جهزت (الحين نقهوي الضيوف) - العودة للفيديو 6 مع إضافة الدله');
+                
+                // Stop current video to prevent background audio
+                const currentVid = document.getElementById('video36');
+                if (currentVid) {
+                    currentVid.pause();
+                    currentVid.currentTime = 0;
+                }
+                
+                // Clear all ingredients except dallah
+                clearIngredientsExceptDallah();
+                
+                // Add dallah to inventory
+                addDallahToInventory();
+                
+                // Switch to video 6
+                switchToVideo('video6');
+            });
+            
+            function clearIngredientsExceptDallah() {
+                // Clear all collected ingredients
+                collectedIngredients = [];
+                console.log('تم مسح جميع المكونات - الدله فقط ستبقى');
+            }
+            
+            function addDallahToInventory() {
+                const inventory = document.getElementById('ingredients-inventory');
+                
+                // Check if dallah already exists
+                if (!inventory.querySelector('.dallah-item') && !dallahAdded) {
+                    const dallahElement = document.createElement('div');
+                    dallahElement.className = 'dallah-item';
+                    dallahElement.title = 'دلة القهوة';
+                    
+                    inventory.appendChild(dallahElement);
+                    dallahAdded = true;
+                    console.log('تمت إضافة الدله للمخزون');
+                    
+                    // Add click handler for dallah in video 7
+                    addDallahClickHandler(dallahElement);
+                }
+            }
+            
+            function addDallahClickHandler(dallahElement) {
+                dallahElement.addEventListener('click', function() {
+                    if (currentVideo === 'video7') {
+                        console.log('ضغط على الدله في فيديو 7 - الانتقال للفيديو 40');
+                        switchToVideo('video40');
+                    }
+                });
+            }
+            
+            // Serving start question handler
+            function setupServingStartQuestion() {
+                const choices = document.querySelectorAll('#serving-start-question .choice-btn');
+                
+                choices.forEach(choice => {
+                    choice.addEventListener('click', function() {
+                        const answer = this.getAttribute('data-answer');
+                        
+                        if (answer === 'correct') {
+                            this.classList.add('correct');
+                            console.log('إجابة صحيحة - بدء الصب من اليمين');
+                            
+                            setTimeout(() => {
+                                switchToVideo('video41');
+                            }, 1500);
+                        } else {
+                            this.classList.add('wrong');
+                            gameStats.mistakes++;
+                            console.log('إجابة خاطئة - زيادة عدد الأخطاء');
+                            
+                            setTimeout(() => {
+                                // Reset question
+                                choices.forEach(c => {
+                                    c.classList.remove('correct', 'wrong');
+                                });
+                            }, 1500);
+                        }
+                    });
+                });
+            }
+            
+            // Cup amount question handler
+            function setupCupQuestionHandler(containerId, nextAction) {
+                const container = document.getElementById(containerId);
+                const choices = container.querySelectorAll('.cup-choice');
+                
+                choices.forEach(choice => {
+                    choice.addEventListener('click', function() {
+                        const answer = this.getAttribute('data-answer');
+                        
+                        if (answer === 'correct') {
+                            this.classList.add('correct');
+                            console.log(`إجابة صحيحة - فنجال 1 للضيف ${gameStats.currentGuest}`);
+                            
+                            setTimeout(() => {
+                                gameStats.currentGuest++;
+                                nextAction();
+                            }, 1500);
+                        } else {
+                            this.classList.add('wrong');
+                            gameStats.mistakes++;
+                            console.log('إجابة خاطئة - زيادة عدد الأخطاء');
+                            
+                            setTimeout(() => {
+                                // Reset question
+                                choices.forEach(c => {
+                                    c.classList.remove('correct', 'wrong');
+                                });
+                            }, 1500);
+                        }
+                    });
+                });
+            }
+            
+            // Navigation dots - handle image9
+            document.querySelectorAll('.nav-dot').forEach(dot => {
+                dot.addEventListener('click', function() {
+                    const target = this.getAttribute('data-target');
+                    const transition = this.getAttribute('data-transition');
+                    
+                    if (target === 'image9') {
+                        // Switch to image directly
+                        document.querySelectorAll('.video-container').forEach(container => {
+                            container.style.display = 'none';
+                        });
+                        document.getElementById('image9-container').style.display = 'block';
+                        currentVideo = 'image9';
+                    } else if (transition) {
+                        switchToVideo(target, transition);
+                    } else {
+                        switchToVideo(target);
+                    }
+                });
+            });
+            
+            // Video sequence handlers for new serving videos
+            document.getElementById('video41').addEventListener('ended', function() {
+                console.log('فيديو 41 انتهى - عرض سؤال الضيف الأول');
+                document.getElementById('video41-container').style.display = 'none';
+                document.getElementById('guest1-question-container').style.display = 'block';
+            });
+            
+            document.getElementById('video42').addEventListener('ended', function() {
+                console.log('فيديو 42 انتهى - عرض سؤال الضيف الثاني');
+                document.getElementById('video42-container').style.display = 'none';
+                document.getElementById('guest2-question-container').style.display = 'block';
+            });
+            
+            document.getElementById('video43').addEventListener('ended', function() {
+                console.log('فيديو 43 انتهى - عرض سؤال الضيف الثالث');
+                document.getElementById('video43-container').style.display = 'none';
+                document.getElementById('guest3-question-container').style.display = 'block';
+            });
+            
+            document.getElementById('video44').addEventListener('ended', function() {
+                console.log('فيديو 44 انتهى - تشغيل فيديو 45');
+                switchToVideo('video45');
+            });
+            
+            document.getElementById('video45').addEventListener('ended', function() {
+                console.log('فيديو 45 انتهى - تشغيل فيديو 46');
+                switchToVideo('video46');
+            });
+            
+            // Setup serving decisions
+            function setupServingDecisions() {
+                const decisionBoxes = document.querySelectorAll('.decision-box');
+                const finalBtn = document.getElementById('final-decision-btn');
+                
+                decisionBoxes.forEach(box => {
+                    box.addEventListener('click', function() {
+                        const textElement = this.querySelector('.decision-text');
+                        
+                        if (this.classList.contains('no-serve')) {
+                            // Change back to serve
+                            this.classList.remove('no-serve');
+                            textElement.textContent = 'صب له';
+                        } else {
+                            // Change to no serve
+                            this.classList.add('no-serve');
+                            textElement.textContent = 'لا تصب';
+                        }
+                    });
+                });
+                
+                finalBtn.addEventListener('click', function() {
+                    // Check the pattern: no-serve, serve, serve (لا تصب له - صب له - صب له)
+                    const decisions = Array.from(decisionBoxes).map(box => 
+                        box.classList.contains('no-serve') ? 'no-serve' : 'serve'
+                    );
+                    
+                    const correctPattern = ['no-serve', 'serve', 'serve'];
+                    const isCorrect = decisions.every((decision, index) => decision === correctPattern[index]);
+                    
+                    if (isCorrect) {
+                        console.log('قرار صحيح - انتهاء اللعبة');
+                        showGameEnd();
+                    } else {
+                        gameStats.mistakes++;
+                        console.log('قرار خاطئ - زيادة عدد الأخطاء وإعادة المحاولة');
+                        
+                        // Show error message
+                        const errorMsg = document.createElement('div');
+                        errorMsg.className = 'error-message';
+                        errorMsg.textContent = 'القرار غير صحيح - أعد المحاولة';
+                        errorMsg.style.display = 'block';
+                        document.getElementById('video46-container').appendChild(errorMsg);
+                        
+                        setTimeout(() => {
+                            errorMsg.remove();
+                        }, 3000);
+                    }
+                });
+            }
+            
+            // Show game end screen
+            function showGameEnd() {
+                gameStats.endTime = new Date();
+                
+                document.querySelectorAll('.video-container').forEach(container => {
+                    container.style.display = 'none';
+                });
+                
+                document.getElementById('game-end-container').style.display = 'block';
+                
+                // Calculate time taken
+                const timeTaken = Math.floor((gameStats.endTime - gameStats.startTime) / 1000);
+                const minutes = Math.floor(timeTaken / 60);
+                const seconds = timeTaken % 60;
+                const timeText = minutes > 0 ? `${minutes} دقيقة و ${seconds} ثانية` : `${seconds} ثانية`;
+                
+                // Generate performance message
+                const performanceMsg = document.getElementById('performance-message');
+                let message = '';
+                
+                if (gameStats.mistakes === 0) {
+                    message = `🏆 كفو عليك أبدعت في التعامل مع الضيوف وصبيت القهوة على أصولها، هذا هو الكرم السعودي الأصيل! 🇸🇦\n\n⏱️ وقت إعداد القهوة: ${timeText}`;
+                } else if (gameStats.mistakes <= 2) {
+                    message = `👍 جهد طيب! أخطأت ${gameStats.mistakes} مرة${gameStats.mistakes > 1 ? ' فقط' : ''}، لكن تعلمت آداب القهوة السعودية بشكل جيد.\n\n⏱️ وقت إعداد القهوة: ${timeText}`;
+                } else {
+                    message = `📚 تحتاج تدريب أكثر. أخطأت ${gameStats.mistakes} مرات، لكن لا تقلق - الممارسة تجعلك أفضل في تقديم القهوة السعودية!\n\n⏱️ وقت إعداد القهوة: ${timeText}`;
+                }
+                
+                performanceMsg.textContent = message;
+            }
+            
+            // Initialize all question handlers
+            function initializeQuestionHandlers() {
+                setupServingStartQuestion();
+                
+                setupCupQuestionHandler('guest1-question-container', () => {
+                    switchToVideo('video42');
+                });
+                
+                setupCupQuestionHandler('guest2-question-container', () => {
+                    switchToVideo('video43');
+                });
+                
+                setupCupQuestionHandler('guest3-question-container', () => {
+                    switchToVideo('video44');
+                });
+                
+                setupServingDecisions();
+            }
+            
+            // Call initialization after DOM is ready
+            setTimeout(() => {
+                initializeQuestionHandlers();
+            }, 1000);
+            
+            // Start button click handler
+            startButton.addEventListener('click', function() {
+                startScreen.style.display = 'none';
+                preloadVideos();
+            });
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'97145fc72032ed9b',t:'MTc1NTU1MTE3Ny4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
